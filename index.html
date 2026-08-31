@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#fb7299">
+<title>B站梗王挑战 - 二次元打地鼠</title>
+<style>
+  :root {
+    --bili-pink: #fb7299;
+    --bili-blue: #23ade5;
+    --bili-dark: #2b2b3c;
+    --bg-top: #ffd9e5;
+    --bg-bottom: #d9f0ff;
+    --card-bg: #ffffff;
+    --gold: #ffb800;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "ZCOOL KuaiLe", "Comic Sans MS", "Hiragino Sans GB", sans-serif;
+    background: linear-gradient(160deg, var(--bg-top) 0%, #fff5f8 40%, var(--bg-bottom) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    position: relative;
+  }
+  /* 漂浮二次元装饰 */
+  .float-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .float-bg span {
+    position: absolute;
+    font-size: 28px;
+    opacity: 0.35;
+    animation: floatUp 9s linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(105vh) rotate(0deg); }
+    100% { transform: translateY(-12vh) rotate(360deg); }
+  }
+  .game-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 28px;
+    padding: 18px 14px 20px;
+    box-shadow: 0 14px 40px rgba(251,114,153,0.28), 0 4px 14px rgba(35,173,229,0.18);
+    border: 2px solid rgba(255,255,255,0.9);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .logo {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--bili-pink), #ff9dbd);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 10px rgba(251,114,153,0.4);
+    animation: bounce 2.4s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  h1 {
+    font-size: clamp(22px, 6.5vw, 30px);
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--bili-pink), #ff7bac 40%, var(--bili-blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 2px 6px rgba(251,114,153,0.2);
+  }
+  .sub {
+    text-align: center;
+    color: #6b6b7b;
+    font-size: 12px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .scoreboard {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    flex: 1;
+    background: rgba(255,255,255,0.9);
+    border-radius: 16px;
+    padding: 8px 10px;
+    text-align: center;
+    border: 2px solid rgba(251,114,153,0.25);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .stat-card .label {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+  .stat-card .value {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--bili-dark);
+  }
+  .stat-card.score .value { color: var(--bili-pink); }
+  .stat-card.timer .value { color: var(--bili-blue); }
+  .stat-card.timer.warn .value { color: #ff4d4f; animation: pulse 0.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 8px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 24px;
+    margin-bottom: 14px;
+  }
+  .hole {
+    position: relative;
+    aspect-ratio: 1 / 1.15;
+    background: radial-gradient(ellipse at 50% 85%, #c9b8d8 0%, #a891c4 55%, #7d6b9c 100%);
+    border-radius: 50% 50% 45% 45% / 55% 55% 35% 35%;
+    box-shadow: inset 0 -8px 12px rgba(0,0,0,0.28), inset 0 6px 10px rgba(255,255,255,0.25), 0 6px 12px rgba(0,0,0,0.18);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .hole::after {
+    content: "";
+    position: absolute;
+    inset: 10px 8px;
+    background: #3d2f4f;
+    border-radius: 50% 50% 45% 45% / 55% 55% 35% 35%;
+    box-shadow: inset 0 6px 12px rgba(0,0,0,0.55);
+  }
+  .meme {
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    transform: translateX(-50%);
+    width: 88%;
+    height: 96%;
+    border: none;
+    background: linear-gradient(180deg, #ffffff 0%, #fff3f7 100%);
+    border-radius: 18px 18px 12px 12px;
+    box-shadow: 0 4px 0 #e8d5ee, 0 8px 16px rgba(0,0,0,0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    z-index: 2;
+    animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    touch-action: manipulation;
+  }
+  .meme .emoji {
+    font-size: clamp(30px, 11vw, 48px);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .meme .text {
+    font-size: clamp(10px, 2.8vw, 13px);
+    font-weight: 900;
+    color: var(--bili-dark);
+    letter-spacing: 1px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .meme.good { border-bottom: 5px solid #7ed6a5; }
+  .meme.bad { border-bottom: 5px solid #ff8f8f; background: linear-gradient(180deg, #f0f0f0 0%, #e8e8e8 100%); filter: grayscale(0.6); }
+  .meme.rare {
+    background: linear-gradient(180deg, #fff9e8 0%, #ffeeb8 100%);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 16px var(--gold), 0 6px 14px rgba(0,0,0,0.2);
+    animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, glow 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 10px var(--gold), 0 6px 14px rgba(0,0,0,0.2); }
+    to { box-shadow: 0 0 22px #ff8c00, 0 6px 14px rgba(0,0,0,0.25); }
+  }
+  @keyframes popIn {
+    0% { transform: translateX(-50%) translateY(85%) scale(0.5); opacity: 0; }
+    70% { transform: translateX(-50%) translateY(-8%) scale(1.06); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+  }
+  .meme.leaving {
+    animation: popOut 0.15s ease-in forwards;
+  }
+  @keyframes popOut {
+    0% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(80%) scale(0.5); opacity: 0; }
+  }
+  .meme.hit {
+    animation: hitBoom 0.28s ease-out forwards !important;
+  }
+  @keyframes hitBoom {
+    0% { transform: translateX(-50%) scale(1); opacity: 1; }
+    30% { transform: translateX(-50%) scale(1.25); }
+    100% { transform: translateX(-50%) scale(0.2) translateY(-30px); opacity: 0; }
+  }
+  .float-score {
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
+    font-weight: 900;
+    font-size: 22px;
+    animation: floatUpText 0.9s ease-out forwards;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    white-space: nowrap;
+  }
+  @keyframes floatUpText {
+    0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+    20% { transform: translate(-50%, -12px) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -70px) scale(1); opacity: 0; }
+  }
+  .shake {
+    animation: shake 0.35s ease-in-out;
+  }
+  @keyframes shake {
+    0%,100% { transform: translate(0); }
+    20% { transform: translate(-6px, 2px); }
+    40% { transform: translate(6px, -2px); }
+    60% { transform: translate(-4px, -1px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .frenzy-badge {
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ff4d4f, #ff7a45);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(255,77,79,0.5);
+    display: none;
+    animation: bounce 0.8s ease-in-out infinite;
+  }
+  .frenzy-badge.on { display: block; }
+  .start-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 20px;
+  }
+  .start-overlay .big-emoji {
+    font-size: 64px;
+    animation: bounce 1.6s ease-in-out infinite;
+  }
+  .start-overlay h2 {
+    font-size: 24px;
+    color: var(--bili-dark);
+    letter-spacing: 2px;
+  }
+  .start-overlay p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.8;
+    letter-spacing: 1px;
+  }
+  .btn {
+    border: none;
+    background: linear-gradient(135deg, var(--bili-pink), #ff8fb5);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    padding: 14px 42px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(251,114,153,0.45);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.12s;
+  }
+  .btn:active { transform: scale(0.93); }
+  .btn.blue { background: linear-gradient(135deg, var(--bili-blue), #5cc8f5); box-shadow: 0 8px 20px rgba(35,173,229,0.4); }
+  .result-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 28px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 20px;
+  }
+  .result-overlay.show { display: flex; }
+  .result-overlay .rank {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--bili-pink);
+    letter-spacing: 2px;
+  }
+  .result-overlay .final-score {
+    font-size: 46px;
+    font-weight: 900;
+    color: var(--bili-dark);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .legend span {
+    font-size: 10px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 999px;
+    padding: 4px 8px;
+    color: #666;
+    letter-spacing: 0.5px;
+  }
+  @media (max-width: 380px) {
+    .board { gap: 8px; padding: 6px; }
+    .stat-card .value { font-size: 20px; }
+    .meme .text { font-size: 9px; }
+  }
+  @media (min-width: 500px) {
+    .board { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="float-bg" id="floatBg"></div>
+
+  <div class="game-wrap" id="gameWrap">
+    <div class="frenzy-badge" id="frenzyBadge">⚡ 前方高能 ⚡</div>
+    <header>
+      <div class="logo">📺</div>
+      <h1>B站梗王挑战</h1>
+    </header>
+    <div class="sub">眼疾手快 · 点击打call · 避开下次一定</div>
+
+    <div class="scoreboard">
+      <div class="stat-card score">
+        <div class="label">⚡ 得分</div>
+        <div class="value" id="score">0</div>
+      </div>
+      <div class="stat-card combo">
+        <div class="label">🔥 连击</div>
+        <div class="value" id="combo">0</div>
+      </div>
+      <div class="stat-card timer" id="timerCard">
+        <div class="label">⏳ 时间</div>
+        <div class="value" id="timer">30</div>
+      </div>
+    </div>
+
+    <div class="board" id="board">
+      <!-- 9 holes -->
+    </div>
+
+    <div class="legend">
+      <span>⭐一键三连 +30</span>
+      <span>⚡前方高能 暴走</span>
+      <span>🙃下次一定 别点</span>
+    </div>
+
+    <!-- 开始界面 -->
+    <div class="start-overlay" id="startOverlay">
+      <div class="big-emoji">🐔</div>
+      <h2>B站梗王挑战</h2>
+      <p>
+        30秒内疯狂点击冒出来的梗！<br>
+        🟢 好梗加分 · 🟡 稀有梗高分<br>
+        ⚡ 前方高能进入暴走模式<br>
+        🙃 点错「下次一定」会扣分哦！
+      </p>
+      <button class="btn" id="startBtn">开始游戏</button>
+    </div>
+
+    <!-- 结算界面 -->
+    <div class="result-overlay" id="resultOverlay">
+      <div class="big-emoji">🏆</div>
+      <div class="rank" id="rankText">梗王</div>
+      <div class="final-score" id="finalScore">0</div>
+      <div class="sub" id="resultSub">最高连击 0</div>
+      <button class="btn blue" id="restartBtn">再来一局</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- 梗数据 ----------
+  const MEMES = [
+    { id: 'ikun',      emoji: '🐔', text: '鸡你太美', score: 10,  bad: false, weight: 16, color: '#ff8fab' },
+    { id: 'aoligei',   emoji: '💪', text: '奥里给',   score: 10,  bad: false, weight: 14, color: '#ffa940' },
+    { id: 'awsl',      emoji: '😍', text: 'AWSL',     score: 5,   bad: false, weight: 13, color: '#ff6b81' },
+    { id: 'wuhu',      emoji: '✈️', text: '芜湖起飞', score: 10,  bad: false, weight: 12, color: '#36cfc9' },
+    { id: '666',       emoji: '🔥', text: '老铁666',  score: 15,  bad: false, weight: 10, color: '#ff4d4f' },
+    { id: 'dawd',      emoji: '🐉', text: '大威天龙', score: 15,  bad: false, weight: 9,  color: '#9254de' },
+    { id: 'nibi',      emoji: '🪙', text: '你币没了', score: 20,  bad: false, weight: 7,  color: '#faad14' },
+    { id: 'sanjian',   emoji: '⭐', text: '一键三连', score: 30,  bad: false, weight: 5,  color: '#ffb800', rare: true },
+    { id: 'gaoneng',   emoji: '⚡', text: '前方高能', score: 15,  bad: false, weight: 4,  color: '#2f54eb', rare: true, frenzy: true },
+    { id: 'xiaci',     emoji: '🙃', text: '下次一定', score: -10, bad: true,  weight: 12, color: '#8c8c8c' },
+    { id: 'tuituitui', emoji: '👵', text: '退退退',   score: 8,   bad: false, weight: 11, color: '#597ef7' },
+    { id: 'xiaoqiu',   emoji: '🤡', text: '小丑是我', score: 5,   bad: false, weight: 8,  color: '#fa541c' },
+  ];
+
+  // ---------- DOM ----------
+  const board = document.getElementById('board');
+  const scoreEl = document.getElementById('score');
+  const comboEl = document.getElementById('combo');
+  const timerEl = document.getElementById('timer');
+  const timerCard = document.getElementById('timerCard');
+  const startOverlay = document.getElementById('startOverlay');
+  const resultOverlay = document.getElementById('resultOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const gameWrap = document.getElementById('gameWrap');
+  const frenzyBadge = document.getElementById('frenzyBadge');
+  const rankText = document.getElementById('rankText');
+  const finalScore = document.getElementById('finalScore');
+  const resultSub = document.getElementById('resultSub');
+
+  // ---------- 游戏状态 ----------
+  const CELL_COUNT = 9;
+  const GAME_DURATION = 30;
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let timeLeft = GAME_DURATION;
+  let running = false;
+  let frenzyUntil = 0;
+  let lastGoodHitAt = 0;
+  let spawnTimer = null;
+  let countdownTimer = null;
+  let frenzyTimer = null;
+  let active = new Map(); // cellIndex -> { data, el, popTimer }
+
+  // ---------- 音效 ----------
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, duration, type = 'square', vol = 0.12) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(freq * 0.6, 60), now + duration);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+  function sndHit(comboCount) {
+    const f = 440 + Math.min(comboCount, 16) * 45;
+    beep(f, 0.09, 'square', 0.1);
+    if (comboCount >= 5) beep(f * 1.5, 0.1, 'sine', 0.08);
+  }
+  function sndBad() {
+    beep(150, 0.3, 'sawtooth', 0.12);
+  }
+  function sndRare() {
+    beep(660, 0.12, 'sine', 0.1);
+    setTimeout(() => beep(880, 0.12, 'sine', 0.1), 80);
+    setTimeout(() => beep(1100, 0.14, 'sine', 0.1), 160);
+  }
+  function sndFrenzy() {
+    beep(330, 0.1, 'square', 0.1);
+    setTimeout(() => beep(495, 0.1, 'square', 0.1), 100);
+    setTimeout(() => beep(660, 0.16, 'square', 0.1), 200);
+  }
+
+  // ---------- 工具 ----------
+  function weightedPick() {
+    const total = MEMES.reduce((s, m) => s + m.weight, 0);
+    let r = Math.random() * total;
+    for (const m of MEMES) {
+      r -= m.weight;
+      if (r <= 0) return m;
+    }
+    return MEMES[0];
+  }
+
+  // ---------- 渲染 ----------
+  function buildBoard() {
+    board.innerHTML = '';
+    for (let i = 0; i < CELL_COUNT; i++) {
+      const hole = document.createElement('div');
+      hole.className = 'hole';
+      hole.dataset.index = i;
+      board.appendChild(hole);
+    }
+  }
+
+  function createFloatText(x, y, text, color) {
+    const el = document.createElement('div');
+    el.className = 'float-score';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.color = color;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  function shakeWrap() {
+    gameWrap.classList.remove('shake');
+    void gameWrap.offsetWidth;
+    gameWrap.classList.add('shake');
+    setTimeout(() => gameWrap.classList.remove('shake'), 400);
+  }
+
+  // ---------- 游戏核心 ----------
+  function setScore(v) {
+    score = Math.max(0, v);
+    scoreEl.textContent = score;
+  }
+  function setCombo(v) {
+    combo = Math.max(0, v);
+    if (combo > maxCombo) maxCombo = combo;
+    comboEl.textContent = combo;
+  }
+
+  function spawnMeme() {
+    if (!running) return;
+    const empty = [];
+    for (let i = 0; i < CELL_COUNT; i++) if (!active.has(i)) empty.push(i);
+    if (empty.length === 0) return;
+
+    // 高能模式下好梗概率更高、持续时间更短
+    const isFrenzy = Date.now() < frenzyUntil;
+    let data;
+    if (isFrenzy) {
+      // 高能模式：更少下次一定，更多好梗
+      const pool = MEMES.filter(m => !m.bad);
+      data = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      data = weightedPick();
+    }
+
+    const idx = empty[Math.floor(Math.random() * empty.length)];
+    const cell = board.children[idx];
+    const el = document.createElement('button');
+    el.className = 'meme ' + (data.bad ? 'bad' : 'good') + (data.rare ? ' rare' : '');
+    el.type = 'button';
+    el.innerHTML = `<span class="emoji">${data.emoji}</span><span class="text">${data.text}</span>`;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onHit(idx, data, el, e);
+    });
+    cell.appendChild(el);
+    active.set(idx, { data, el });
+
+    // 自动消失
+    const duration = isFrenzy ? 500 + Math.random() * 250 : 900 + Math.random() * 500;
+    const popTimer = setTimeout(() => {
+      if (!active.has(idx) || active.get(idx).el !== el) return;
+      leaveMeme(idx);
+    }, duration);
+    active.get(idx).popTimer = popTimer;
+  }
+
+  function leaveMeme(idx, hit = false) {
+    const entry = active.get(idx);
+    if (!entry) return;
+    clearTimeout(entry.popTimer);
+    active.delete(idx);
+    const { el, data } = entry;
+    if (hit) {
+      el.classList.add('hit');
+      setTimeout(() => el.remove(), 280);
+    } else {
+      el.classList.add('leaving');
+      setTimeout(() => el.remove(), 150);
+    }
+  }
+
+  function onHit(idx, data, el, e) {
+    if (!running) return;
+    ensureAudio();
+    if (!active.has(idx) || active.get(idx).el !== el) return;
+    // 已经点到过的（hit动画播放中）移除记录，避免重复计分
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    if (data.bad) {
+      // 点错「下次一定」
+      sndBad();
+      shakeWrap();
+      leaveMeme(idx, true);
+      const oldCombo = combo;
+      setCombo(0);
+      setScore(score + data.score);
+      createFloatText(cx, cy, `${data.score} 下次一定！`, '#ff4d4f');
+      return;
+    }
+
+    // 好梗
+    leaveMeme(idx, true);
+    const now = Date.now();
+    if (now - lastGoodHitAt <= 1500) {
+      setCombo(combo + 1);
+    } else {
+      setCombo(1);
+    }
+    lastGoodHitAt = now;
+    const bonus = combo >= 10 ? 10 : Math.floor(combo / 3) * 3;
+    const gained = data.score + bonus;
+    setScore(score + gained);
+    sndHit(combo);
+    createFloatText(cx, cy, `+${gained}`, data.color || '#fb7299');
+    if (combo > 0 && combo % 5 === 0) {
+      createFloatText(cx, cy - 34, `${combo}连击！🔥`, '#ff7a45');
+    }
+
+    // 特殊：前方高能
+    if (data.frenzy) {
+      sndFrenzy();
+      frenzyUntil = Date.now() + 3000;
+      frenzyBadge.classList.add('on');
+      clearTimeout(frenzyTimer);
+      frenzyTimer = setTimeout(() => {
+        frenzyBadge.classList.remove('on');
+        // 高能结束立即恢复出梗速度
+        if (running) {
+          clearInterval(spawnTimer);
+          spawnTimer = setInterval(spawnMeme, currentInterval());
+        }
+      }, 3000);
+      // 立即进入高能出梗速度
+      clearInterval(spawnTimer);
+      spawnTimer = setInterval(spawnMeme, currentInterval());
+    }
+    if (data.rare) sndRare();
+  }
+
+  // ---------- 计时与生成 ----------
+  function updateTimer() {
+    timerEl.textContent = timeLeft;
+    if (timeLeft <= 10) timerCard.classList.add('warn');
+    else timerCard.classList.remove('warn');
+  }
+
+  function tick() {
+    if (!running) return;
+    timeLeft--;
+    updateTimer();
+    // 随时间加快出梗速度
+    clearInterval(spawnTimer);
+    spawnTimer = setInterval(spawnMeme, currentInterval());
+    if (timeLeft <= 0) endGame();
+  }
+
+  function currentInterval() {
+    const progress = 1 - timeLeft / GAME_DURATION; // 0 -> 1
+    const base = 700 - progress * 420; // 700ms -> 280ms
+    const isFrenzy = Date.now() < frenzyUntil;
+    return isFrenzy ? 150 : Math.max(260, Math.floor(base));
+  }
+
+  function startGame() {
+    ensureAudio();
+    // 清理
+    active.forEach((entry) => {
+      clearTimeout(entry.popTimer);
+      entry.el.remove();
+    });
+    active.clear();
+    setScore(0);
+    setCombo(0);
+    maxCombo = 0;
+    timeLeft = GAME_DURATION;
+    running = true;
+    frenzyUntil = 0;
+    frenzyBadge.classList.remove('on');
+    startOverlay.style.display = 'none';
+    resultOverlay.classList.remove('show');
+    resultOverlay.style.display = 'none';
+    updateTimer();
+
+    // 开局先来三个
+    spawnMeme();
+    spawnMeme();
+    spawnMeme();
+    clearInterval(spawnTimer);
+    spawnTimer = setInterval(spawnMeme, currentInterval());
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  function endGame() {
+    running = false;
+    clearInterval(spawnTimer);
+    clearInterval(countdownTimer);
+    clearTimeout(frenzyTimer);
+    frenzyBadge.classList.remove('on');
+    active.forEach((entry) => {
+      clearTimeout(entry.popTimer);
+      entry.el.remove();
+    });
+    active.clear();
+
+    // 结算
+    finalScore.textContent = score;
+    resultSub.textContent = `最高连击 ${maxCombo} · 总得分 ${score}`;
+    let rank;
+    if (score >= 300) rank = '👑 传说梗王，B站之巅！';
+    else if (score >= 200) rank = '🐔 梗王本王，律师函警告！';
+    else if (score >= 120) rank = '💪 老二次元了，一键三连！';
+    else if (score >= 60) rank = '😊 下次也不一定，再接再厉！';
+    else rank = '🙃 好家伙，你币没了！';
+    rankText.textContent = rank;
+    resultOverlay.style.display = 'flex';
+    resultOverlay.classList.add('show');
+  }
+
+  // ---------- 漂浮背景 ----------
+  function buildFloatBg() {
+    const emojis = ['📺', '⭐', '🐔', '💪', '⚡', '🔥', '🪙', '🙃', '🐉', '✈️', '👵', '🤡', '😍'];
+    const bg = document.getElementById('floatBg');
+    for (let i = 0; i < 14; i++) {
+      const span = document.createElement('span');
+      span.textContent = emojis[i % emojis.length];
+      span.style.left = Math.random() * 95 + '%';
+      span.style.animationDuration = 7 + Math.random() * 8 + 's';
+      span.style.animationDelay = -Math.random() * 9 + 's';
+      span.style.fontSize = 18 + Math.random() * 22 + 'px';
+      bg.appendChild(span);
+    }
+  }
+
+  // ---------- 初始化 ----------
+  buildBoard();
+  buildFloatBg();
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+  // 防止移动端长按菜单/双击缩放
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.game-wrap')) e.preventDefault();
+  });
+})();
+</script>
+</body>
+</html>
